@@ -75,17 +75,12 @@ td,th{border-bottom:1px solid var(--bd);padding:3px 6px;text-align:left}
 </div></div>
 
 <div id="m3" style="display:none;gap:8px">
-<div class="card"><b id="ttl3">連続コマンドを作る</b> <span class="small">ショットを並べ替えて、間の秒数を決めます</span><br>
+<div class="card"><b id="ttl3">LDPlayer用に変換</b> <span class="small">ショットを並べ替えて、間の秒数を決めます</span><br>
 <input type="file" id="f3"> <button class="s" id="ad3">ショット作成タブのショットを追加</button> <span id="info3" class="small"></span><br>
 <label>間隔(秒) <input type="number" id="dg3" value="3" step="0.5" min="0.5" max="30"></label><button class="s" id="ap3">全部に適用</button> <span id="tot3" class="small"></span>
 <div id="sk3" class="small"></div></div>
 <div id="sq" class="card" style="padding:6px"><span class="small">ファイルを読み込むか、ショットを追加してください</span></div>
-<div id="outA" class="card">
-<label>連続コマンドの名前 <input id="cn3" value="連続1" style="width:110px"></label>
-<label><input type="checkbox" id="orig3" checked> 元のショットも1手ずつ出力</label>
-<label>ファイル名 <input id="fn3" value="renzoku" style="width:110px"></label><br>
-<button id="sv3">ファイルを保存</button></div>
-<div id="outB" class="card" style="display:none">
+<div id="outB" class="card">
 <b>LDPlayer用（.record）</b><br>
 <label>解像度 <input type="number" id="rw" value="720" style="width:64px">×<input type="number" id="rh" value="1280" style="width:64px"></label>
 <label>倍率 <input type="number" id="rs" value="1.85" step="0.05" style="width:64px"></label>
@@ -103,11 +98,11 @@ td,th{border-bottom:1px solid var(--bd);padding:3px 6px;text-align:left}
 <label>下 <input type="range" id="bb" min="30" max="100" step="0.1" value="66.9"></label><br>
 <label>反射回数 <input type="number" id="bn" value="6" min="1" max="20"></label>
 <label>ラベルからのずれ(%) <input type="number" id="aoff" value="5.8" step="0.1" min="0" max="15"></label>
-<br><span class="small">ラベルからの横ずれ(%・右がプラス)</span> <label>1P <input type="number" id="ax1" value="0" step="0.1" style="width:56px"></label><label>2P <input type="number" id="ax2" value="0" step="0.1" style="width:56px"></label><label>3P <input type="number" id="ax3" value="0.4" step="0.1" style="width:56px"></label><label>4P <input type="number" id="ax4" value="1.1" step="0.1" style="width:56px"></label><br>
+<br><span class="small">ラベルからの横ずれ(%・右がプラス)</span> <label>1P <input type="number" id="ax1" value="0" step="0.1" style="width:56px"></label><label>2P <input type="number" id="ax2" value="0" step="0.1" style="width:56px"></label><label>3P <input type="number" id="ax3" value="0.4" step="0.1" style="width:56px"></label><label>4P <input type="number" id="ax4" value="0.8" step="0.1" style="width:56px"></label><br>
 <label>キャラの大きさ(%) <input type="number" id="rad" value="4.4" min="1" max="12" step="0.1"></label>
 </div></div>
 </div>
-<div class="card"><button id="t1">ショット作成</button><button id="t2" class="s">既存ファイルの微調整</button><button id="t3" class="s">連続作成</button><button id="t4" class="s">LDPlayer変換</button></div>
+<div class="card"><button id="t1">ショット作成</button><button id="t2" class="s">既存ファイルの微調整</button><button id="t4" class="s">LDPlayer変換</button></div>
 
 </div>
 <script>
@@ -401,11 +396,6 @@ function itemsFromList(list,dgap){const items=[],skip=[];
   if(!st||!st.length){skip.push(c.name||'(名前なし)');return}
   st.forEach((s,i)=>{items.push({id:nid++,name:st.length>1?c.name+'-'+(i+1):c.name,start:s.start,end:s.end,seconds:Math.max(0.01,Math.round((s.t1-s.t0)*100)/100),gap:i<st.length-1?Math.max(0.1,r1(st[i+1].t0-s.t1)):dgap,on:true})})});
  return{items,skip}}
-function buildChain(seqs,cname,orig){
- const used=seqs.filter(s=>s.on);const out=[];
- if(orig)used.forEach(s=>out.push({name:s.name,start:s.start,end:s.end,seconds:s.seconds}));
- out.push({name:cname,strokes:used.map(s=>({start:s.start,end:s.end,seconds:s.seconds})),gaps:used.map(s=>s.gap)});
- return out}
 function total3(){const u=seq.filter(s=>s.on);let t=0;u.forEach((s,i)=>{t+=s.seconds+(i<u.length-1?s.gap:0)});return{n:u.length,t}}
 function cardHTML(it){return `<div class="sc" data-id="${it.id}"><div class="r1"><span class="hd">≡</span><input type="checkbox" data-f="on" ${it.on?'checked':''}><input data-f="name" value="${esc(it.name)}"><button class="s" data-act="up">▲</button><button class="s" data-act="dn">▼</button><button class="s" data-act="del">×</button></div>
 <div class="r2 small">角度 ${ang([it.start.x-it.end.x,it.start.y-it.end.y])}°　秒 <input type="number" data-f="seconds" step="0.01" min="0.01" max="3" value="${it.seconds}" style="width:62px"><button class="s" data-act="fast">即打ち</button><button class="s" data-act="gauge">ゲージ有</button></div>
@@ -438,11 +428,6 @@ $('f3').onchange=async e=>{const f=e.target.files[0];if(!f)return;
 $('ad3').onclick=()=>{const l=shots.filter(s=>!s.chain);if(!l.length)return alert('ショット作成タブで、先にショットを作ってください');
  l.forEach(s=>seq.push({id:nid++,name:s.name,start:s.start,end:s.end,seconds:s.seconds,gap:+$('dg3').value||3,on:true}));renderSeq()};
 $('ap3').onclick=()=>{const g=+$('dg3').value||3;seq.forEach(s=>s.gap=g);renderSeq()};
-$('sv3').onclick=()=>{const u=seq.filter(s=>s.on);if(u.length<2)return alert('連続にするショットを2つ以上選んでください');
- const cn=$('cn3').value;if(!cn)return alert('連続コマンドの名前を入れてください');
- const list=buildChain(seq,cn,$('orig3').checked),nm=list.map(s=>s.name),dup=nm.find((n,i)=>nm.indexOf(n)!==i);
- if(dup)return alert('「'+dup+'」が重複しています。名前を直してください');
- dlf(($('fn3').value||'renzoku').replace(/[\\\/:*?"<>|\s]+/g,'_')+'.voicecontrolcommands',makeVCC(list))};
 function mapL(it,o){const s=o.s;let vx=(it.end.x-it.start.x)*s,vy=(it.end.y-it.start.y)*s;const cx=o.W/2,cy=o.H/2,M=20;
  if(o.center){let k=1;const hx=Math.abs(vx)/2,hy=Math.abs(vy)/2;if(hx>0)k=Math.min(k,(cx-M)/hx);if(hy>0)k=Math.min(k,(cy-M)/hy);vx*=k;vy*=k;
   return{a:{x:cx-vx/2,y:cy-vy/2},b:{x:cx+vx/2,y:cy+vy/2}}}
@@ -464,10 +449,9 @@ $('svL').onclick=()=>{if(!seq.some(s=>s.on))return alert('変換するショッ�
  const o={W:+$('rw').value||720,H:+$('rh').value||1280,s:+$('rs').value||1.85,center:$('rc').checked,hold:Math.max(1,+$('rhold').value||100)};
  const txt=JSON.stringify(buildRecord(seq,o),null,4).replace(/\n/g,'\r\n');
  dlf(Date.now()+'_'+($('rn').value||'shots').replace(/[\\\/:*?"<>|\s]+/g,'_')+'.record',txt)};
-function setTab(n){tab=n;$('m1').style.display=n===1?'grid':'none';$('m2').style.display=n===2?'grid':'none';$('m3').style.display=n>=3?'grid':'none';
- $('outA').style.display=n===3?'block':'none';$('outB').style.display=n===4?'block':'none';$('ttl3').textContent=n===4?'LDPlayer用に変換':'連続コマンドを作る';
- $('sh').style.display=n>=3?'none':'grid';$('opw').style.display=n>=3?'none':'block';
- [1,2,3,4].forEach(i=>$('t'+i).className=i===n?'':'s');if(n<3)draw()}
-$('t1').onclick=()=>setTab(1);$('t2').onclick=()=>setTab(2);$('t3').onclick=()=>setTab(3);$('t4').onclick=()=>setTab(4);
+function setTab(n){tab=n;$('m1').style.display=n===1?'grid':'none';$('m2').style.display=n===2?'grid':'none';$('m3').style.display=n===4?'grid':'none';
+ $('sh').style.display=n===4?'none':'grid';$('opw').style.display=n===4?'none':'block';
+ [1,2,4].forEach(i=>$('t'+i).className=i===n?'':'s');if(n!==4)draw()}
+$('t1').onclick=()=>setTab(1);$('t2').onclick=()=>setTab(2);$('t4').onclick=()=>setTab(4);
 render();draw();
 </script></body></html>
