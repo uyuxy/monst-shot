@@ -103,6 +103,7 @@ td,th{border-bottom:1px solid var(--bd);padding:3px 6px;text-align:left}
 <label>下 <input type="range" id="bb" min="30" max="100" step="0.1" value="66.9"></label><br>
 <label>反射回数 <input type="number" id="bn" value="6" min="1" max="20"></label>
 <label>ラベルからのずれ(%) <input type="number" id="aoff" value="5.8" step="0.1" min="0" max="15"></label>
+<br><span class="small">ラベルからの横ずれ(%・右がプラス)</span> <label>1P <input type="number" id="ax1" value="0" step="0.1" style="width:56px"></label><label>2P <input type="number" id="ax2" value="0" step="0.1" style="width:56px"></label><label>3P <input type="number" id="ax3" value="0.4" step="0.1" style="width:56px"></label><label>4P <input type="number" id="ax4" value="1.1" step="0.1" style="width:56px"></label><br>
 <label>キャラの大きさ(%) <input type="number" id="rad" value="4.4" min="1" max="12" step="0.1"></label>
 </div></div>
 </div>
@@ -383,7 +384,7 @@ function drawDet(){if(!det||!$('auto').checked)return;const k=cv.width/400;c.lin
 $('auto').onchange=()=>{const on=$('auto').checked;$('ap').style.display=on?'inline':'none';if(on){if(img&&!det)runDetect()}else $('ast').textContent='';draw()};
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(!img)return alert('先にスクショを読み込んでください');if(busy||!det)return alert('検出中です。少し待ってください');
  const n=b.dataset.p;if(!okDet(n))return alert(n+'Pのラベルが見つかりませんでした。画面をタップして手動で決めてください');
- start={x:det[n].x,y:det[n].y+cv.width*$('aoff').value/100};draw()});
+ start={x:det[n].x+cv.width*(+$('ax'+n).value||0)/100,y:det[n].y+cv.width*$('aoff').value/100};draw()});
 function parseStrokes(b64){
  const bin=atob(b64.replace(/\s+/g,'')),u=Uint8Array.from(bin,ch=>ch.charCodeAt(0));
  const root=unarch(rdBplist(u)),all=[];let cur=[],multi=false;
