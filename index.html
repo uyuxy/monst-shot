@@ -99,6 +99,7 @@ td,th{border-bottom:1px solid var(--bd);padding:3px 6px;text-align:left}
 <label>反射回数 <input type="number" id="bn" value="6" min="1" max="20"></label>
 <label>ラベルからのずれ(%) <input type="number" id="aoff" value="5.8" step="0.1" min="0" max="15"></label>
 <br><span class="small">ラベルからの横ずれ(%・右がプラス)</span> <label>1P <input type="number" id="ax1" value="0" step="0.1" style="width:56px"></label><label>2P <input type="number" id="ax2" value="0" step="0.1" style="width:56px"></label><label>3P <input type="number" id="ax3" value="0.4" step="0.1" style="width:56px"></label><label>4P <input type="number" id="ax4" value="0.8" step="0.1" style="width:56px"></label><br>
+<label>しっぽの長さ(倍) <input type="number" id="tl" value="1" step="0.5" min="0.5" max="20" style="width:60px"></label><label><input type="checkbox" id="tle"> 画面の端まで</label><br>
 <label>キャラの大きさ(%) <input type="number" id="rad" value="4.4" min="1" max="12" step="0.1"></label>
 </div></div>
 </div>
@@ -141,7 +142,7 @@ document.querySelectorAll('[data-n]').forEach(b=>{let t1=null,t2=null;
  b.onpointerdown=e=>{e.preventDefault();stop();step();t1=setTimeout(()=>{t2=setInterval(step,70)},350)};
  b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.oncontextmenu=e=>e.preventDefault()});
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(tab===2){if(rows[sel]){rotRow(rows[sel],+b.dataset.a);renderR();draw()}return}if(!start)return;const t=+b.dataset.a*Math.PI/180,cs=Math.cos(t),sn=Math.sin(t);if(!dir)dir={x:0,y:-1};dir={x:dir.x*cs-dir.y*sn,y:dir.x*sn+dir.y*cs};draw()});
-['bl','br','bt','bb','bn','rad'].forEach(i=>$(i).oninput=draw);
+['bl','br','bt','bb','bn','rad','tl','tle'].forEach(i=>$(i).oninput=draw);
 $('opb').onclick=()=>{const o=$('opt');o.style.display=o.style.display==='none'?'block':'none';draw()};
 function walls(){const W=cv.width,H=cv.height;return{l:W*$('bl').value/100,r:W*$('br').value/100,t:H*$('bt').value/100,b:H*$('bb').value/100}}
 function sim(){
@@ -160,7 +161,7 @@ function draw0(){
  if(img)c.drawImage(img,0,0);else{c.fillStyle='#777';c.fillRect(0,0,W,cv.height)}
  {const w=walls();c.strokeStyle='rgba(255,200,0,.9)';c.lineWidth=2*k;c.setLineDash([8*k,6*k]);c.strokeRect(w.l,w.t,w.r-w.l,w.b-w.t);c.setLineDash([])}
  const R=W*$('rad').value/100;
- const D=curDir();if(start&&D){const L=curLen()/SW*W;c.strokeStyle='rgba(255,80,80,.85)';c.lineWidth=2*k;c.beginPath();c.moveTo(start.x,start.y);c.lineTo(start.x-D.x*L,start.y-D.y*L);c.stroke()}
+ const D=curDir();if(start&&D){let L=curLen()/SW*W*(+$('tl').value||1);if($('tle').checked){let tm=1e9;if(D.x>0)tm=Math.min(tm,start.x/D.x);else if(D.x<0)tm=Math.min(tm,(start.x-W)/D.x);if(D.y>0)tm=Math.min(tm,start.y/D.y);else if(D.y<0)tm=Math.min(tm,(start.y-cv.height)/D.y);L=Math.max(L,tm)}c.strokeStyle='rgba(255,80,80,.85)';c.lineWidth=2*k;c.beginPath();c.moveTo(start.x,start.y);c.lineTo(start.x-D.x*L,start.y-D.y*L);c.stroke()}
  const s=sim();
  if(s){c.lineWidth=3*k;c.font=(13*k)+'px sans-serif';
   s.pts.forEach((p,i)=>{if(i===0)return;const q=s.pts[i-1];
